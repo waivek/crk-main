@@ -41,34 +41,18 @@ rsync -a OLD_HOST:crk-main/tools/todo/data/ ~/crk-main/tools/todo/data/
 ```
 
 ## Run gunicorn
-`/etc/systemd/system/crk.service`:
-```ini
-[Service]
-User=vivek
-WorkingDirectory=/home/vivek/crk-main
-ExecStart=/home/vivek/.local/bin/uv run gunicorn --bind 127.0.0.1:5183 --workers 1 --access-logfile - crk-main-api:app
-Restart=on-failure
-[Install]
-WantedBy=multi-user.target
-```
+On a unix socket with a pidfile, like every site made from `~/site-template` (settings in
+`gunicorn.conf.py`, read automatically). Started by hand: it survives logout, not a reboot.
 ```bash
-sudo systemctl enable --now crk              # restart: sudo systemctl restart crk
+nohup uv run gunicorn crk-main-api:app >> logs/gunicorn.log 2>&1 &   # start
+curl --unix-socket logs/gunicorn.sock http://localhost/              # → Hello, World!
+kill -HUP $(cat logs/gunicorn.pid)                                   # reload after code changes
+kill $(cat logs/gunicorn.pid)                                        # stop
 ```
 
 ## Install cloudflared
-```bash
-curl -fsSLo /tmp/cf.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb && sudo dpkg -i /tmp/cf.deb
-cloudflared tunnel login && cloudflared tunnel create crk && cloudflared tunnel route dns crk crk.stardews.com
-```
-`/etc/cloudflared/config.yml`:
-```yaml
-tunnel: crk
-credentials-file: /home/vivek/.cloudflared/<TUNNEL-ID>.json
-ingress:
-  - hostname: crk.stardews.com
-    service: http://localhost:5183
-  - service: http_status:404
-```
-```bash
-sudo cloudflared service install
-```
+All the *.stardews.com sites share one remotely-managed tunnel, `stardews`: its routes live in
+Cloudflare, with no config file. Install and connect it as in `~/site-template/INSTALL.md`
+("Install cloudflared and connect the shared tunnel"). crk's route is
+`crk.stardews.com → unix:/home/vivek/crk-main/logs/gunicorn.sock`; add it like any site (step 3 of `~/site-template/STEPS.md`)
+if it's ever missing.
