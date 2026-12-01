@@ -1,0 +1,37 @@
+# crk-main: session handoff
+
+Setting up and running it is in `CHECKLIST.md`; the todo tool has its own
+`tools/todo/HANDOFF.md`. This file is only the site-wide state, gotchas and open items. Keep it
+current: a commit that changes the state below updates it in the same commit.
+`~/site-template/HANDOFF.md` is the overview of all the sites.
+
+## State (2026-12-01)
+
+- Served at https://crk.stardews.com, route `unix:/home/vivek/crk-main/logs/gunicorn.sock` (since
+  2026-12-01; port 5183 is closed). `gunicorn.conf.py` is the template's; started under `nohup`
+  (`CHECKLIST.md` "Run gunicorn"); nothing starts on boot (the user's choice).
+- `/` is `"Hello, World!"` (`crk-main-api.py`).
+- `analytics/` records every request (admin-only `/analytics`, data in `data/analytics.sqlite3`).
+
+## Uncommitted work, only on this disk
+
+- `analytics/` is **untracked**: the live analytics code has never been in git. `crk-main-api.py`
+  (its `Analytics(app, …)` line) and most of `tools/todo/` are modified, with new
+  `users_view.py`, `users.html` and `test_users_view.py`. Ask before committing any of it, and
+  don't edit `crk-main-api.py` until it's committed.
+- `data/analytics.sqlite3` (22 MB) has no backup.
+
+## Planned (agreed in outline in `~/site-template/HANDOFF.md`, not built)
+
+- `/` becomes the request history from the shared package in `~/site-template` (one SQLite file
+  shared with ui and pages, filtered by host). Open: admin-only via `is_admin_session` (it shows
+  IPs and user agents)? Keep `analytics/` beside it? (Claude's view: yes and yes.)
+
+## Open items
+
+- Against the template's PHILOSOPHY (offered, not taken): no clock injection (`tools/todo/shell/web.py`
+  `_now()`, `analytics/flask_ext.py`), core reads `config.RESET_TZ` / `DAILY_RESET` as globals, no
+  purity test.
+- Analytics and auth (`tools/todo/shell/auth.py` + `core/auth_rules.py`) are meant to move into the
+  template later, with the same core/shell split.
+- `README.md` is empty.
