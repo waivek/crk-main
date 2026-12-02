@@ -10,15 +10,15 @@ current: a commit that changes the state below updates it in the same commit.
 - Served at https://crk.stardews.com, route `unix:/home/vivek/crk-main/logs/gunicorn.sock` (since
   2026-12-01; port 5183 is closed). `gunicorn.conf.py` is the template's; started under `nohup`
   (`CHECKLIST.md` "Run gunicorn"); nothing starts on boot (the user's choice).
-- `/` is `"Hello, World!"` (`crk-main-api.py`).
+- `/` is `"Hello, World!"` (`app.py`, renamed from `crk-main-api.py` on 2026-12-02).
 - `analytics/` records every request (admin-only `/analytics`, data in `data/analytics.sqlite3`).
 
 ## Uncommitted work, only on this disk
 
-- `analytics/` is **untracked**: the live analytics code has never been in git. `crk-main-api.py`
+- `analytics/` is **untracked**: the live analytics code has never been in git. `app.py`
   (its `Analytics(app, …)` line) and most of `tools/todo/` are modified, with new
   `users_view.py`, `users.html` and `test_users_view.py`. Ask before committing any of it, and
-  don't edit `crk-main-api.py` until it's committed.
+  don't edit `app.py` until it's committed.
 - `data/analytics.sqlite3` (22 MB) has no backup.
 
 ## Planned (agreed in outline in `~/site-template/HANDOFF.md`, not built)

@@ -32,5 +32,9 @@ def icons(filename):
     return send_from_directory(os.path.join(BASE_DIR, "icons"), filename)
 
 
+def create_app():  # gunicorn "app:create_app()", the same as every site
+    return app
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5183)

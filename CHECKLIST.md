@@ -44,7 +44,7 @@ rsync -a OLD_HOST:crk-main/tools/todo/data/ ~/crk-main/tools/todo/data/
 On a unix socket with a pidfile, like every site made from `~/site-template` (settings in
 `gunicorn.conf.py`, read automatically). Started by hand: it survives logout, not a reboot.
 ```bash
-nohup uv run gunicorn crk-main-api:app >> logs/gunicorn.log 2>&1 &   # start
+nohup uv run gunicorn "app:create_app()" >> logs/gunicorn.log 2>&1 &   # start
 curl --unix-socket logs/gunicorn.sock http://localhost/              # → Hello, World!
 kill -HUP $(cat logs/gunicorn.pid)                                   # reload after code changes
 kill $(cat logs/gunicorn.pid)                                        # stop

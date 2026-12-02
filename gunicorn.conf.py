@@ -1,6 +1,6 @@
 """gunicorn settings, loaded automatically from the working directory (the same as ~/site-template's).
 
-Start:  nohup uv run gunicorn crk-main-api:app >> logs/gunicorn.log 2>&1 &
+Start:  nohup uv run gunicorn "app:create_app()" >> logs/gunicorn.log 2>&1 &
 Check:  curl --unix-socket logs/gunicorn.sock http://localhost/
 Reload: kill -HUP $(cat logs/gunicorn.pid)     (after Python/template changes; no downtime)
 Stop:   kill $(cat logs/gunicorn.pid)
