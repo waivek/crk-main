@@ -1,19 +1,23 @@
 {% extends "request-history-base.html" %}
+{% macro pager() -%}
+<nav class="pager" aria-label="Pages">
+  {% if newer %}<a href="?page={{ newer }}" title="Newer" aria-label="Newer"><span class="material-symbols-outlined">chevron_left</span></a>{% else %}<span class="off" aria-hidden="true"><span class="material-symbols-outlined">chevron_left</span></span>{% endif %}
+  {% for n in pages %}{% if n is none %}<span class="gap">…</span>{% elif n == page %}<span class="current" aria-current="page">{{ n }}</span>{% else %}<a href="?page={{ n }}">{{ n }}</a>{% endif %}{% endfor %}
+  {% if older %}<a href="?page={{ older }}" title="Older" aria-label="Older"><span class="material-symbols-outlined">chevron_right</span></a>{% else %}<span class="off" aria-hidden="true"><span class="material-symbols-outlined">chevron_right</span></span>{% endif %}
+</nav>
+{%- endmacro %}
 {% block body %}
 <div class="history-page">
-  <header class="history-head">
-    <h1><a href="/admin/">{{ site }} /admin/</a>history</h1>
-    <p class="muted">{{ total }} requests, newest first · times in <span id="tz">UTC</span></p>
-    <nav class="pager">
-      {% if newer %}<a href="?page={{ newer }}" title="Newer"><span class="material-symbols-outlined">chevron_left</span></a>{% else %}<span class="off material-symbols-outlined">chevron_left</span>{% endif %}
-      <span>{{ page }} / {{ last }}</span>
-      {% if older %}<a href="?page={{ older }}" title="Older"><span class="material-symbols-outlined">chevron_right</span></a>{% else %}<span class="off material-symbols-outlined">chevron_right</span>{% endif %}
-    </nav>
+  <header class="page-head pinned">
+    <a class="art art-icon" href="/admin/" title="admin" aria-label="admin">{% include "request-history/cards/history-icon.svg" %}</a>
+    {% include "request-history/crumbs.html" %}
+    <p class="muted">{{ first_n }}–{{ last_n }} of {{ total }} · <span id="tz">UTC</span></p>
+    {% if last > 1 %}{{ pager() }}{% endif %}
   </header>
   <div class="table-card">
     <table class="history">
       <thead>
-        <tr><th class="idx">#</th><th>Time</th><th>IP</th><th>Method</th><th>Path</th><th>Status</th><th class="num">Size</th><th>User agent</th></tr>
+        <tr><th class="idx">#</th><th>Time</th><th>IP</th><th>Method</th><th>Path</th><th>Status</th><th class="num">Size</th><th class="num">Took</th><th>User agent</th></tr>
       </thead>
       <tbody>
         {% for r in requests %}
@@ -25,18 +29,20 @@
           <td class="clip" title="{{ r.path }}">{{ r.path }}</td>
           <td class="{{ r.status_kind }}">{{ r.status }}</td>
           <td class="num" title="{% if r.size is not none %}{{ r.size }} bytes{% endif %}">{{ r.size_label }}</td>
+          <td class="num">{{ r.duration_label }}</td>
           <td class="clip muted" title="{{ r.user_agent }}">{{ r.user_agent }}</td>
         </tr>
         {% else %}
-        <tr><td colspan="8" class="empty">No requests yet.</td></tr>
+        <tr><td colspan="9" class="empty">No requests yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% if last > 1 %}<footer class="page-foot pinned">{{ pager() }}</footer>{% endif %}
 </div>
 {% endblock %}
 {% block scripts %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="{{ url_for('static', filename="request-history/logic.js", v=asset_v) }}"></script>
-<script src="{{ url_for('static', filename="request-history/app.js", v=asset_v) }}"></script>
+<script src="{{ url_for('static', filename='request-history/logic.js', v=asset_v) }}"></script>
+<script src="{{ url_for('static', filename='request-history/app.js', v=asset_v) }}"></script>
 {% endblock %}

@@ -1,9 +1,15 @@
 {% extends "request-history-base.html" %}
 {% block body %}
 <main class="sitemap">
-  <h1>{{ heading }}</h1>
-  <ul>
-    {% for link in links %}<li><a href="{{ link }}">{{ link }}</a></li>{% endfor %}
+  <header class="page-head">{% include "request-history/crumbs.html" %}</header>
+  {% if pages %}
+  <ul class="tree">
+    {% for p in pages %}
+    <li style="--depth: {{ p.depth }}"><a href="{{ p.href }}"><span class="label">{{ p.label }}</span><span class="material-symbols-outlined">chevron_right</span></a></li>
+    {% endfor %}
   </ul>
+  {% else %}
+  <p class="empty">No pages yet.</p>
+  {% endif %}
 </main>
 {% endblock %}

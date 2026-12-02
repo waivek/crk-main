@@ -1,0 +1,11 @@
+<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" class="paper"/>
+  <g class="lift">
+    <rect x="90.5" y="34.5" width="140" height="112" rx="4" class="wf"/>
+    <rect x="102.5" y="46.5" width="116" height="44" rx="2" class="wf-faint"/>
+    <path d="M102.5 46.5l116 44M218.5 46.5l-116 44" class="wf-faint"/>
+    <rect x="102" y="102" width="80" height="4" rx="2" class="wf-block"/>
+    <rect x="102" y="114" width="104" height="3" rx="1.5" class="wf-block"/>
+    <rect x="102" y="124" width="64" height="3" rx="1.5" class="wf-block"/>
+  </g>
+</svg>

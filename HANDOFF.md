@@ -5,11 +5,15 @@ Setting up and running it is in `CHECKLIST.md`; the todo tool has its own
 current: a commit that changes the state below updates it in the same commit.
 `~/site-template/HANDOFF.md` is the overview of all the sites.
 
-## Next session: the design of `/`, `/admin/` and `/admin/history/`
+## The design of `/`, `/admin/` and `/admin/history/` (site-template v0.74, copied 2026-12-02)
 
-Made 2026-12-02 (sitemaps and the paged history); nobody has looked at them in a browser yet, the
-pager's arrows included. Markup: `templates/request-history-base.html`, `-sitemap.html`, `request-history.html`; styles: `static/request-history/history.css` (a copy of the template's `app.css`). The same pages exist on the other sites: change the template's
-CSS first and copy it (see `~/site-template/HANDOFF.md` "Next session"). `/admin/` is public.
+Copied from the template (see `~/site-template/HANDOFF.md` for the design): a breadcrumb header,
+`/` as a tree, `/admin/` as cards with the animated wireframe drawing, a numbered pager in orange,
+and a "Took" column (response time, from a `before_request` timer; MIGRATIONS 2:
+`requests.duration_ms`). Nobody has looked at it in a browser. Templates: `request-history-base.html`
+(standalone), `request-history{{,-sitemap,-admin}}.html`, `templates/request-history/` (crumbs
+and the card drawings); styles: `static/request-history/history.css` (= the template's `app.css`).
+Change the template's first, then copy. `/admin/` is public.
 
 ## State (2026-12-02)
 

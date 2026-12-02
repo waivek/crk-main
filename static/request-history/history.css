@@ -20,6 +20,8 @@
     --hover: #f5f5f5;
     --scroll-thumb: #d4d4d4;
     --scroll-thumb-hover: #a3a3a3;
+    --accent: #ea580c;   /* orange-600: the one colour, where something is picked out */
+    --wire: color-mix(in srgb, var(--fg) 45%, transparent);  /* the drawings' lines */
     --radius: 0.625rem;
     --gap: 0.75rem;
   }
@@ -34,6 +36,7 @@
       --hover: #262626;
       --scroll-thumb: #404040;
       --scroll-thumb-hover: #525252;
+      --accent: #fb923c;   /* orange-400 */
     }
   }
 
@@ -79,15 +82,6 @@
 }
 
 @layer components {
-  .top {
-    display: flex;
-    align-items: center;
-    gap: var(--gap);
-    padding-block-end: var(--gap);
-    margin-block-end: var(--gap);
-    border-block-end: 1px solid var(--line);
-  }
-
   /* The history on /admin/history/: the full width of the window, monospace, a spreadsheet grid. */
   body:has(.history-page) { max-inline-size: none; padding-inline: 0; }
 
@@ -101,13 +95,66 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .history-head {
+  /* The header of every page: site / admin / history, the last step the page's h1. */
+  .page-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem var(--gap);
+    align-items: center;
+    gap: 0.5rem 1rem;
+    min-block-size: 2.25rem;
     margin-block-end: var(--gap);
-    & p { font-size: 0.8rem; }
+    & > p { font-size: 0.8rem; }
+    & > .pager { margin-inline-start: auto; }
+  }
+
+  .art-icon { line-height: 0; & svg { inline-size: 40px; block-size: 30px; } }
+
+  .crumbs {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 1rem;
+    & a { color: var(--muted); text-decoration: none; &:hover { color: var(--fg); } }
+    & .sep { color: var(--line); }
+    & h1 { font-size: inherit; font-weight: 600; letter-spacing: 0; }
+  }
+
+  /* Wider than the window, the history scrolls sideways; its header and footer stay in view. */
+  .pinned {
+    position: sticky;
+    inset-inline-start: 16px;
+    inline-size: min(100%, calc(100vw - 32px));
+  }
+
+  .page-foot { display: flex; justify-content: flex-end; margin-block-start: var(--gap); }
+
+  /* ‹ 1 … 4 [5] 6 … 12 ›, as shadcn's pagination: ghost buttons, the current page outlined. */
+  .pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8rem;
+    & > * {
+      display: inline-grid;
+      place-items: center;
+      min-inline-size: 2rem;
+      block-size: 2rem;
+      padding-inline: 0.4rem;
+      border: 1px solid transparent;
+      border-radius: calc(var(--radius) - 2px);
+      color: inherit;
+      text-decoration: none;
+    }
+    & a:hover { background: var(--hover); }
+    & .current {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+      font-weight: 600;
+    }
+    & .gap { color: var(--muted); min-inline-size: 1.25rem; padding-inline: 0; }
+    & .off { color: var(--muted); opacity: 0.4; }
   }
 
   .table-card { border: 1px solid var(--line); border-radius: var(--radius); }
@@ -127,10 +174,10 @@
       z-index: 1;
       background: var(--surface);
       color: var(--muted);
-      font-weight: 500;
-      font-size: 0.7rem;
+      font-weight: 600;
+      font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.18em;
     }
     & thead th:first-child { border-start-start-radius: calc(var(--radius) - 1px); }
     & thead th:last-child { border-start-end-radius: calc(var(--radius) - 1px); }
@@ -146,27 +193,125 @@
     & .empty { padding: 3rem; text-align: center; color: var(--muted); }
   }
 
-  /* A time: a click switches the whole column between local and relative (static/app.js). */
-  .pager {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: 0.8rem;
-    & a { display: inline-flex; color: inherit; border-radius: 4px; &:hover { background: var(--hover); } }
-    & .off { color: var(--muted); opacity: 0.4; }
-  }
-
-  .history-head h1 a { color: var(--muted); text-decoration: none; &:hover { color: var(--fg); } }
-
-  /* / and /admin/: the sitemap */
+  /* / and /admin/: the site's pages as a tree, one row each */
   .sitemap {
-    padding-block-start: 1rem;
     font-family: "Geist Mono", ui-monospace, monospace;
-    & ul { list-style: none; padding: 0; margin-block-start: var(--gap); }
-    & li { padding-block: 0.25rem; }
-    & a { color: inherit; text-underline-offset: 4px; }
+    & .tree { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    & li + li { border-block-start: 1px solid var(--line); }
+    & a {
+      display: flex;
+      align-items: center;
+      gap: var(--gap);
+      padding: 0.6rem 0.75rem 0.6rem calc(0.75rem + var(--depth, 0) * 1.5rem);
+      color: inherit;
+      text-decoration: none;
+      &:hover { background: var(--hover); }
+      &:focus-visible { outline-offset: -2px; }
+    }
+    & .label { flex: 1; }
+    & .material-symbols-outlined { color: var(--muted); font-size: 18px; }
+    & .empty { color: var(--muted); padding-block: 2rem; text-align: center; }
   }
 
+  /* /admin/: one card per page, a drawing (templates/cards/*.svg, styled by .art below) over its name. */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 1rem;
+    & .empty { color: var(--muted); padding-block: 2rem; }
+  }
+
+  .card {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 150ms, box-shadow 150ms;
+    &:hover {
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+      box-shadow: 0 4px 16px -6px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+
+    & .art { border-block-end: 1px solid var(--line); line-height: 0; }
+    & svg { inline-size: 100%; block-size: auto; }
+
+    & .card-body {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.75rem 0.9rem;
+      font-family: "Geist Mono", ui-monospace, monospace;
+    }
+    & .title { font-weight: 600; }
+    & .meta { color: var(--muted); font-size: 0.8rem; }
+    & .card-body .material-symbols-outlined {
+      margin-inline-start: auto;
+      align-self: center;
+      font-size: 18px;
+      color: var(--muted);
+      transition: translate 150ms, color 150ms;
+    }
+    &:hover .card-body .material-symbols-outlined { translate: 3px 0; color: var(--accent); }
+
+    & .lift { transition: translate 250ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+    &:hover .lift { translate: 0 -3px; }
+    @media (prefers-reduced-motion: reduce) {
+      & .lift, & .material-symbols-outlined { transition: none; }
+    }
+  }
+
+  /* The drawings (templates/cards/*.svg, inline): wireframes in greys, orange where something is
+     picked out, lettering in Geist Mono 600, spaced out. On /admin/'s cards and the history's header. */
+  .art {
+    & .paper { fill: var(--bg); }
+    & :is(.wf, .wf-faint, .wf-dash, .wf-thin) { fill: none; }
+    & .wf { stroke: var(--wire); }
+    & .wf-faint { stroke: color-mix(in srgb, var(--fg) 18%, transparent); }
+    & .wf-dash { stroke: color-mix(in srgb, var(--fg) 30%, transparent); stroke-dasharray: 3 3; }
+    & .wf-thin { stroke: var(--wire); stroke-width: 0.75; }
+    & :is(.wf, .wf-faint, .wf-dash).paper { fill: var(--bg); }
+    & .wf-block { fill: color-mix(in srgb, var(--fg) 16%, transparent); }
+    & .wf-ring { fill: var(--bg); stroke: var(--wire); }
+    /* the lettering: Geist Mono, heavy and spaced out */
+    & .mark { font-family: "Geist Mono", ui-monospace, monospace; font-weight: 600; letter-spacing: 0.06em; fill: var(--wire); }
+    & .mark-title { font-size: 9px; letter-spacing: 0.35em; fill: var(--fg); }
+    & .mark-label { font-size: 9px; letter-spacing: 0.2em; fill: var(--fg); }
+    & .mark-small { font-size: 6.5px; letter-spacing: 0.15em; fill: var(--muted); }
+    & .log { font-size: 7px; }
+    & .pick { fill: color-mix(in srgb, var(--accent) 10%, transparent); }
+    & .accent { fill: var(--accent); }
+    & .accent-line { stroke: var(--accent); }
+    & .accent-text { fill: var(--accent); }
+    & .accent-soft { fill: color-mix(in srgb, var(--accent) 25%, transparent); }
+    & .dots { fill: color-mix(in srgb, var(--fg) 5%, transparent); }  /* laid 4 times, fading outward */
+    & .wf-dotfill { fill: var(--wire); }
+    /* moving parts: the cursor blinks, the picked row's dot pulses, dots run along the lines (SMIL),
+       the log scrolls down a row every 2.5 s through the picked slot */
+    & .blink { animation: blink 1.1s steps(1) infinite; }
+    & .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 1.8s ease-out infinite; }
+    & .scroll { animation: scroll 15s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      & .blink, & .pulse, & .scroll { animation: none; }
+      & .runner { display: none; }
+    }
+
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes scroll {
+    0.00%, 13.33% { translate: 0 0px; }
+    16.67%, 30.00% { translate: 0 13px; }
+    33.33%, 46.67% { translate: 0 26px; }
+    50.00%, 63.33% { translate: 0 39px; }
+    66.67%, 80.00% { translate: 0 52px; }
+    83.33%, 96.67% { translate: 0 65px; }
+    100% { translate: 0 78px; }
+  }
+  @keyframes pulse { from { scale: 0.5; opacity: 1; } to { scale: 2.2; opacity: 0; } }
+
+  /* A time: a click switches the whole column between local and relative (static/app.js). */
   .rel {
     all: unset;
     cursor: pointer;

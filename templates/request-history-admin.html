@@ -1,0 +1,22 @@
+{% extends "request-history-base.html" %}
+{% block body %}
+<main class="admin">
+  <header class="page-head">{% include "request-history/crumbs.html" %}</header>
+  <ul class="cards">
+    {% for p in pages %}
+    <li>
+      <a class="card" href="{{ p.href }}">
+        <div class="art">{% include "request-history/cards/" ~ p.art ~ ".svg" %}</div>
+        <div class="card-body">
+          <span class="title">{{ p.title }}</span>
+          {% if p.meta %}<span class="meta">{{ p.meta }}</span>{% endif %}
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </div>
+      </a>
+    </li>
+    {% else %}
+    <li class="empty">No pages yet.</li>
+    {% endfor %}
+  </ul>
+</main>
+{% endblock %}
