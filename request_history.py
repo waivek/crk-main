@@ -87,7 +87,8 @@ def register_history(app: Flask, db_path: Path = DB_PATH, clock=lambda: datetime
         rows = _db().execute("SELECT at, ip, method, path, status, size, user_agent, duration_ms FROM requests"
                              " ORDER BY id DESC LIMIT ? OFFSET ?", (page["limit"], page["offset"]))
         return render_template("request-history.html", site=SITE, asset_v=_asset_v(),
-                               **history.history_view([dict(r) for r in rows], page, SITE))
+                               crumbs=sitemap.crumbs(SITE, request.path, sitemap.links(_routes())),
+                               **history.history_view([dict(r) for r in rows], page))
 
 
 def _routes() -> list[tuple[str, frozenset[str], bool]]:

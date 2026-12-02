@@ -97,6 +97,8 @@
 
   /* The header of every page: site / admin / history, the last step the page's h1. */
   .page-head {
+    position: relative;  /* above the table's sticky header, for the breadcrumb's menus */
+    z-index: 5;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -109,15 +111,79 @@
 
   .art-icon { line-height: 0; & svg { inline-size: 40px; block-size: 30px; } }
 
+  /* Each step opens, on hover or focus, a menu of the pages directly under it (core/sitemap.crumbs);
+     the dot marks the one on the way to this page. */
   .crumbs {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.4rem;
     font-family: "Geist Mono", ui-monospace, monospace;
     font-size: 1rem;
-    & a { color: var(--muted); text-decoration: none; &:hover { color: var(--fg); } }
     & .sep { color: var(--line); }
     & h1 { font-size: inherit; font-weight: 600; letter-spacing: 0; }
+  }
+
+  .crumb {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    & > a { color: var(--muted); text-decoration: none; &:hover { color: var(--fg); } }
+
+    & .caret {
+      all: unset;
+      display: inline-grid;
+      place-items: center;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      border-radius: 4px;
+      color: var(--muted);
+      cursor: pointer;
+      & .material-symbols-outlined { font-size: 18px; transition: rotate 150ms; }
+      &:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+    }
+
+    /* the gap between the step and its menu still counts as hovering */
+    &:has(.menu)::after { content: ""; position: absolute; inset-inline: 0; inset-block-start: 100%; block-size: 8px; }
+
+    & .menu {
+      position: absolute;
+      inset-block-start: calc(100% + 6px);
+      inset-inline-start: -0.5rem;
+      z-index: 20;
+      min-inline-size: 12rem;
+      padding: 0.25rem;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) - 2px);
+      box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.25);
+      font-size: 0.85rem;
+      opacity: 0;
+      visibility: hidden;
+      translate: 0 -4px;
+      transition: opacity 120ms, translate 120ms, visibility 0s linear 150ms;
+    }
+    &:is(:hover, :focus-within) {
+      & .menu { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+      & .caret { color: var(--fg); background: var(--hover); }
+      & .caret .material-symbols-outlined { rotate: 180deg; }
+    }
+
+    & .menu a {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: calc(var(--radius) - 4px);
+      color: var(--fg);
+      text-decoration: none;
+      white-space: nowrap;
+      &::before { content: ""; inline-size: 6px; block-size: 6px; border-radius: 50%; }
+      &:is(:hover, :focus-visible) { background: var(--hover); outline: none; }
+      &.current { font-weight: 600; &::before { background: var(--accent); } }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      & .menu, & .caret .material-symbols-outlined { transition: none; }
+    }
   }
 
   /* Wider than the window, the history scrolls sideways; its header and footer stay in view. */

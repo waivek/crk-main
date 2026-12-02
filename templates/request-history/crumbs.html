@@ -1,3 +1,11 @@
 <nav class="crumbs" aria-label="Breadcrumb">
-  {%- for c in crumbs %}{% if not loop.first %}<span class="sep">/</span>{% endif %}{% if c.href %}<a href="{{ c.href }}">{{ c.label }}</a>{% else %}<h1 aria-current="page">{{ c.label }}</h1>{% endif %}{% endfor -%}
+  {%- for c in crumbs %}{% if not loop.first %}<span class="sep">/</span>{% endif %}
+  <div class="crumb">
+    {%- if c.href %}<a href="{{ c.href }}">{{ c.label }}</a>{% else %}<h1 aria-current="page">{{ c.label }}</h1>{% endif %}
+    {%- if c.menu %}<button type="button" class="caret" aria-label="Pages under {{ c.label }}"><span class="material-symbols-outlined">expand_more</span></button>
+    <ul class="menu">
+      {%- for m in c.menu %}<li><a href="{{ m.href }}"{% if m.current %} class="current" aria-current="true"{% endif %}>{{ m.label }}</a></li>{% endfor -%}
+    </ul>{% endif -%}
+  </div>
+  {%- endfor -%}
 </nav>

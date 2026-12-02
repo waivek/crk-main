@@ -2,8 +2,6 @@
 
 from datetime import datetime
 
-from core.sitemap import crumbs
-
 PER_PAGE = 100  # requests on one page of /admin/history/
 
 
@@ -38,12 +36,11 @@ def page_of(requested: str | None, total: int) -> dict:
             "offset": (number - 1) * PER_PAGE, "limit": PER_PAGE}
 
 
-def history_view(rows: list[dict], page: dict, site: str) -> dict:
+def history_view(rows: list[dict], page: dict) -> dict:
     """One page, newest first, as loaded. `at` stays ISO for the browser to show in its own time zone;
     `at_utc` is what shows without JavaScript. `n` counts from the newest request overall."""
     number, last = page["number"], page["last"]
     return {
-        "crumbs": crumbs(site, "/admin/history/"),
         "requests": [
             {**row,
              "n": page["offset"] + i + 1,

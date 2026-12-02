@@ -1,30 +1,45 @@
-"""The sitemap on / and /admin/: the pages of the site a browser can open, from its own routes."""
+"""The site's pages, from its own routes: the sitemap on / and /admin/, and the breadcrumb (with a
+menu of the pages under each step) at the top of every page."""
+
+
+def links(routes: list[tuple[str, frozenset[str], bool]]) -> list[str]:
+    """routes: (rule, methods, takes_arguments) for every route of the app. The pages a browser can
+    open: a plain GET (no arguments in the URL), but not /, static files, the health check or JSON APIs."""
+    return sorted({
+        rule for rule, methods, takes_arguments in routes
+        if "GET" in methods and not takes_arguments and rule != "/"
+        and not rule.startswith("/static/") and rule != "/healthz" and "/api/" not in rule
+    })
 
 
 def sitemap(routes: list[tuple[str, frozenset[str], bool]], site: str, under: str = "/") -> dict:
-    """routes: (rule, methods, takes_arguments) for every route of the app. Listed: pages under
-    `under` that open with a plain GET (no arguments in the URL), but not `under` itself, static
-    files, the health check or JSON APIs. Shown as a tree: each page under the nearest listed page
-    above it (or `under`), labelled with what its path adds to that one."""
-    links = sorted({
-        rule for rule, methods, takes_arguments in routes
-        if "GET" in methods and not takes_arguments and rule.startswith(under) and rule != under
-        and not rule.startswith("/static/") and rule != "/healthz" and "/api/" not in rule
-    })
+    """The pages under `under` (not itself) as a tree: each page under the nearest listed page above
+    it (or `under`), labelled with what its path adds to that one."""
+    every = links(routes)
+    shown = [link for link in every if link.startswith(under) and link != under]
     pages = []
-    for link in links:
-        above = [p for p in links if p != link and p.endswith("/") and link.startswith(p)]
+    for link in shown:
+        above = [p for p in shown if p != link and p.endswith("/") and link.startswith(p)]
         parent = max(above, key=len, default=under)
         pages.append({"href": link, "label": link[len(parent):], "depth": len(above)})
-    return {"crumbs": crumbs(site, under), "pages": pages}
+    return {"crumbs": crumbs(site, under, every), "pages": pages}
 
 
-def crumbs(site: str, path: str) -> list[dict]:
-    """The page's header, `site / admin / history`: every step but the last links to its folder."""
+def crumbs(site: str, path: str, every: list[str]) -> list[dict]:
+    """The page's header, `site / admin / history`: every step but the last links to its folder, and
+    each has a `menu` of the pages directly under it, the one on the way to `path` marked `current`."""
     parts = [p for p in path.split("/") if p]
-    steps = [{"label": site, "href": "/"}] + [
-        {"label": part, "href": "/" + "/".join(parts[:i + 1]) + "/"} for i, part in enumerate(parts)]
+    folders = ["/"] + ["/" + "/".join(parts[:i + 1]) + "/" for i in range(len(parts))]
+    steps = [{"label": label, "href": folder, "menu": under(folder, every, path)}
+             for label, folder in zip([site, *parts], folders)]
     return [*steps[:-1], {**steps[-1], "href": None}]
+
+
+def under(folder: str, every: list[str], path: str) -> list[dict]:
+    """The pages directly under `folder`: no other listed folder page between them and it."""
+    inside = [p for p in every if p.startswith(folder) and p != folder]
+    direct = [p for p in inside if not any(q != p and q.endswith("/") and p.startswith(q) for q in inside)]
+    return [{"href": p, "label": p[len(folder):], "current": path.startswith(p)} for p in direct]
 
 
 # /admin/'s cards: the drawing each page gets, templates/cards/<name>.svg; any other page gets "page".
