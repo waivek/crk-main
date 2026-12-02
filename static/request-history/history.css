@@ -1,0 +1,181 @@
+@layer reset, base, components, states;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, p, ul, menu, fieldset { margin: 0; padding: 0; }
+  ul, menu { list-style: none; }
+  fieldset { border: 0; min-inline-size: 0; }
+  button, input, select { font: inherit; color: inherit; }
+}
+
+@layer base {
+  /* shadcn/ui "neutral": light or dark with the system. --muted is text, --surface a fill. */
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #0a0a0a;
+    --muted: #737373;
+    --line: #e5e5e5;
+    --surface: #f5f5f5;
+    --hover: #f5f5f5;
+    --scroll-thumb: #d4d4d4;
+    --scroll-thumb-hover: #a3a3a3;
+    --radius: 0.625rem;
+    --gap: 0.75rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0a0a0a;
+      --fg: #fafafa;
+      --muted: #a3a3a3;
+      --line: #262626;
+      --surface: #171717;
+      --hover: #262626;
+      --scroll-thumb: #404040;
+      --scroll-thumb-hover: #525252;
+    }
+  }
+
+  /* Thin, rounded scrollbars with no track */
+  * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+  ::-webkit-scrollbar { inline-size: 10px; block-size: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    &:hover { background-color: var(--scroll-thumb-hover); }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    min-block-size: 100dvh;
+    max-inline-size: 56rem;
+    margin-inline: auto;
+    padding: 1rem 16px 4rem;
+  }
+
+  h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+  h2 { font-size: 1rem; font-weight: 600; }
+  a { color: inherit; }
+  .muted { color: var(--muted); }
+
+  .material-symbols-outlined {
+    font-size: 20px;
+    line-height: 1;
+    font-variation-settings: "opsz" 20, "wght" 400, "FILL" 0;
+    user-select: none;
+  }
+
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+}
+
+@layer components {
+  .top {
+    display: flex;
+    align-items: center;
+    gap: var(--gap);
+    padding-block-end: var(--gap);
+    margin-block-end: var(--gap);
+    border-block-end: 1px solid var(--line);
+  }
+
+  /* The history on /admin/history/: the full width of the window, monospace, a spreadsheet grid. */
+  body:has(.history-page) { max-inline-size: none; padding-inline: 0; }
+
+  .history-page {
+    --mono: "Geist Mono", ui-monospace, monospace;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    padding-inline: 16px;
+    padding-block-start: 1rem;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .history-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem var(--gap);
+    margin-block-end: var(--gap);
+    & p { font-size: 0.8rem; }
+  }
+
+  .table-card { border: 1px solid var(--line); border-radius: var(--radius); }
+
+  table.history {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.8rem;
+    white-space: nowrap;
+
+    & th, & td { padding: 0.45rem 0.7rem; text-align: start; border-block-end: 1px solid var(--line); }
+    & th + th, & td + td { border-inline-start: 1px solid var(--line); }
+    & thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    & thead th:first-child { border-start-start-radius: calc(var(--radius) - 1px); }
+    & thead th:last-child { border-start-end-radius: calc(var(--radius) - 1px); }
+    & tbody tr:last-child td { border-block-end: 0; }
+    & tbody tr:hover td:not(.idx) { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+
+    & .idx { inline-size: 3rem; text-align: center; color: var(--muted); background: var(--surface); }
+    & .num { text-align: end; }
+    & .clip { max-inline-size: 28rem; overflow: hidden; text-overflow: ellipsis; }
+    & .redirect { color: var(--muted); }
+    & .client-error, & .server-error { font-weight: 600; }
+    & .server-error { text-decoration: underline; text-underline-offset: 3px; }
+    & .empty { padding: 3rem; text-align: center; color: var(--muted); }
+  }
+
+  /* A time: a click switches the whole column between local and relative (static/app.js). */
+  .pager {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8rem;
+    & a { display: inline-flex; color: inherit; border-radius: 4px; &:hover { background: var(--hover); } }
+    & .off { color: var(--muted); opacity: 0.4; }
+  }
+
+  .history-head h1 a { color: var(--muted); text-decoration: none; &:hover { color: var(--fg); } }
+
+  /* / and /admin/: the sitemap */
+  .sitemap {
+    padding-block-start: 1rem;
+    font-family: "Geist Mono", ui-monospace, monospace;
+    & ul { list-style: none; padding: 0; margin-block-start: var(--gap); }
+    & li { padding-block: 0.25rem; }
+    & a { color: inherit; text-underline-offset: 4px; }
+  }
+
+  .rel {
+    all: unset;
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 2px 4px;
+    margin: -2px -4px;
+    text-decoration: underline dotted var(--muted);
+    text-underline-offset: 4px;
+    &:hover { background: var(--hover); }
+    &:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  }
+}

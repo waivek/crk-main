@@ -1,0 +1,9 @@
+{% extends "request-history-base.html" %}
+{% block body %}
+<main class="sitemap">
+  <h1>{{ heading }}</h1>
+  <ul>
+    {% for link in links %}<li><a href="{{ link }}">{{ link }}</a></li>{% endfor %}
+  </ul>
+</main>
+{% endblock %}

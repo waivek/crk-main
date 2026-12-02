@@ -1,0 +1,42 @@
+{% extends "request-history-base.html" %}
+{% block body %}
+<div class="history-page">
+  <header class="history-head">
+    <h1><a href="/admin/">{{ site }} /admin/</a>history</h1>
+    <p class="muted">{{ total }} requests, newest first · times in <span id="tz">UTC</span></p>
+    <nav class="pager">
+      {% if newer %}<a href="?page={{ newer }}" title="Newer"><span class="material-symbols-outlined">chevron_left</span></a>{% else %}<span class="off material-symbols-outlined">chevron_left</span>{% endif %}
+      <span>{{ page }} / {{ last }}</span>
+      {% if older %}<a href="?page={{ older }}" title="Older"><span class="material-symbols-outlined">chevron_right</span></a>{% else %}<span class="off material-symbols-outlined">chevron_right</span>{% endif %}
+    </nav>
+  </header>
+  <div class="table-card">
+    <table class="history">
+      <thead>
+        <tr><th class="idx">#</th><th>Time</th><th>IP</th><th>Method</th><th>Path</th><th>Status</th><th class="num">Size</th><th>User agent</th></tr>
+      </thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td class="idx">{{ r.n }}</td>
+          <td><button class="rel" type="button" data-at="{{ r.at }}" title="{{ r.at_utc }}">{{ r.at_utc }}</button></td>
+          <td>{{ r.ip }}</td>
+          <td>{{ r.method }}</td>
+          <td class="clip" title="{{ r.path }}">{{ r.path }}</td>
+          <td class="{{ r.status_kind }}">{{ r.status }}</td>
+          <td class="num" title="{% if r.size is not none %}{{ r.size }} bytes{% endif %}">{{ r.size_label }}</td>
+          <td class="clip muted" title="{{ r.user_agent }}">{{ r.user_agent }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">No requests yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="{{ url_for('static', filename="request-history/logic.js", v=asset_v) }}"></script>
+<script src="{{ url_for('static', filename="request-history/app.js", v=asset_v) }}"></script>
+{% endblock %}

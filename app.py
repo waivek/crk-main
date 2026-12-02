@@ -2,19 +2,18 @@ from flask import Flask, send_from_directory
 from flask_cors import CORS
 import os
 
+from request_history import register_history
+
 from tools.todo.shell.web import todo_bp
 
 app = Flask(__name__)
 CORS(app)
 app.register_blueprint(todo_bp, url_prefix="/tools/todo")
+register_history(app)  # / and /admin/: sitemaps; /admin/history/: every request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 GUIDES_DIR = os.path.join(BASE_DIR, "guides")
 
-
-@app.route("/")
-def index():
-    return "Hello, World!"
 
 @app.route("/guides/")
 def guides_index():

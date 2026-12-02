@@ -10,7 +10,13 @@ current: a commit that changes the state below updates it in the same commit.
 - Served at https://crk.stardews.com, route `unix:/home/vivek/crk-main/logs/gunicorn.sock` (since
   2026-12-01; port 5183 is closed). `gunicorn.conf.py` is the template's; run by systemd as
   `gunicorn@crk-main` since 2026-12-02 (`CHECKLIST.md` "Run gunicorn"): starts at boot, restarts after a crash.
-- `/` is `"Hello, World!"` (`app.py`, renamed from `crk-main-api.py` on 2026-12-02).
+- `/` and `/admin/` are sitemaps of the routes and `/admin/history/` lists every request, 100 a
+  page (2026-12-02; `/` was `"Hello, World!"`). The same feature as the template's and set up like
+  ui's: `request_history.py` (registered in `app.py`), `core/history.py` + `core/sitemap.py`
+  (copies of the template's), `templates/request-history*.html`, `static/request-history/`, table
+  `requests` in `data/crk-main-history.db`. Public, like on the other sites (`/analytics` stays
+  admin-only); both recorders run.
+- `app.py` was renamed from `crk-main-api.py` on 2026-12-02.
 - `analytics/` records every request (admin-only `/analytics`, data in `data/analytics.sqlite3`).
 
 ## Uncommitted work, only on this disk

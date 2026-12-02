@@ -46,7 +46,7 @@ On a unix socket with a pidfile, like every site made from `~/site-template` (se
 (`~/site-template/gunicorn@.service`): starts at boot, restarts after a crash.
 ```bash
 sudo systemctl start gunicorn@crk-main                                # start
-curl --unix-socket logs/gunicorn.sock http://localhost/              # → Hello, World!
+curl --unix-socket logs/gunicorn.sock http://localhost/              # → the sitemap
 kill -HUP $(cat logs/gunicorn.pid)                                   # reload after code changes
 sudo systemctl stop gunicorn@crk-main                                 # stop (stays down)
 ```
