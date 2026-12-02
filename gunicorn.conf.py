@@ -1,9 +1,9 @@
 """gunicorn settings, loaded automatically from the working directory (the same as ~/site-template's).
 
-Start:  nohup uv run gunicorn "app:create_app()" >> logs/gunicorn.log 2>&1 &
+Start:  sudo systemctl start gunicorn@crk-main   (systemd; also at boot)
 Check:  curl --unix-socket logs/gunicorn.sock http://localhost/
 Reload: kill -HUP $(cat logs/gunicorn.pid)     (after Python/template changes; no downtime)
-Stop:   kill $(cat logs/gunicorn.pid)
+Stop:   sudo systemctl stop gunicorn@crk-main
 """
 
 # A unix socket instead of a port: the tunnel's route points at

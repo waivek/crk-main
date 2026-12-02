@@ -8,8 +8,8 @@ current: a commit that changes the state below updates it in the same commit.
 ## State (2026-12-01)
 
 - Served at https://crk.stardews.com, route `unix:/home/vivek/crk-main/logs/gunicorn.sock` (since
-  2026-12-01; port 5183 is closed). `gunicorn.conf.py` is the template's; started under `nohup`
-  (`CHECKLIST.md` "Run gunicorn"); nothing starts on boot (the user's choice).
+  2026-12-01; port 5183 is closed). `gunicorn.conf.py` is the template's; run by systemd as
+  `gunicorn@crk-main` since 2026-12-02 (`CHECKLIST.md` "Run gunicorn"): starts at boot, restarts after a crash.
 - `/` is `"Hello, World!"` (`app.py`, renamed from `crk-main-api.py` on 2026-12-02).
 - `analytics/` records every request (admin-only `/analytics`, data in `data/analytics.sqlite3`).
 
