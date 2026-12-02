@@ -20,7 +20,7 @@
     --hover: #f5f5f5;
     --scroll-thumb: #d4d4d4;
     --scroll-thumb-hover: #a3a3a3;
-    --accent: #ea580c;   /* orange-600: the one colour, where something is picked out */
+    --accent: #0d9488;   /* teal-600: the one colour, where something is picked out */
     --wire: color-mix(in srgb, var(--fg) 45%, transparent);  /* the drawings' lines */
     --radius: 0.625rem;
     --gap: 0.75rem;
@@ -36,7 +36,7 @@
       --hover: #262626;
       --scroll-thumb: #404040;
       --scroll-thumb-hover: #525252;
-      --accent: #fb923c;   /* orange-400 */
+      --accent: #2dd4bf;   /* teal-400 */
     }
   }
 
@@ -105,52 +105,76 @@
     gap: 0.5rem 1rem;
     min-block-size: 2.25rem;
     margin-block-end: var(--gap);
-    & > p { font-size: 0.8rem; }
-    & > .pager { margin-inline-start: auto; }
+    & > .paging { margin-inline-start: auto; }
+  }
+
+  /* the result count sits right beside the pager it belongs to */
+  .paging {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    & .count { color: var(--muted); font-size: 0.8rem; white-space: nowrap; }
+  }
+
+  .tz {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    & .material-symbols-outlined { font-size: 16px; }
   }
 
   .art-icon { line-height: 0; & svg { inline-size: 40px; block-size: 30px; } }
 
-  /* Each step opens, on hover or focus, a menu of the pages directly under it (core/sitemap.crumbs);
-     the dot marks the one on the way to this page. */
+  /* The breadcrumb: home › admin › history. Each › is also a menu of the pages directly under its
+     step (core/sitemap.crumbs). Hovering the › (or focusing it) turns it to point down and, after a
+     short pause so sweeping across doesn't open it, drops the menu below it; leaving it waits a
+     moment before closing, so the pointer can travel down into the menu. CSS only. */
   .crumbs {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.15rem;
     font-family: "Geist Mono", ui-monospace, monospace;
     font-size: 1rem;
-    & .sep { color: var(--line); }
-    & h1 { font-size: inherit; font-weight: 600; letter-spacing: 0; }
+    & .material-symbols-outlined { font-size: 18px; }
   }
 
   .crumb {
-    position: relative;
     display: inline-flex;
     align-items: center;
-    & > a { color: var(--muted); text-decoration: none; &:hover { color: var(--fg); } }
+    gap: 0.15rem;
+    & > a, & > h1 { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.3rem; border-radius: 4px; }
+    & > a { color: var(--muted); text-decoration: none; &:hover { color: var(--fg); background: var(--hover); } }
+    & > h1 { font-size: inherit; font-weight: 600; letter-spacing: 0; & .material-symbols-outlined { color: var(--accent); } }
+  }
+
+  .drop {
+    position: relative;
+    display: inline-flex;
 
     & .caret {
       all: unset;
       display: inline-grid;
       place-items: center;
-      inline-size: 1.25rem;
-      block-size: 1.25rem;
+      inline-size: 1.35rem;
+      block-size: 1.6rem;
       border-radius: 4px;
       color: var(--muted);
       cursor: pointer;
-      & .material-symbols-outlined { font-size: 18px; transition: rotate 150ms; }
+      & .material-symbols-outlined { font-size: 18px; transition: rotate 150ms ease; }
       &:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
     }
 
-    /* the gap between the step and its menu still counts as hovering */
-    &:has(.menu)::after { content: ""; position: absolute; inset-inline: 0; inset-block-start: 100%; block-size: 8px; }
+    /* the gap between the › and its menu still counts as hovering */
+    &::after { content: ""; position: absolute; inset-inline: -0.5rem; inset-block-start: 100%; block-size: 10px; }
 
     & .menu {
       position: absolute;
       inset-block-start: calc(100% + 6px);
-      inset-inline-start: -0.5rem;
+      inset-inline-start: -0.4rem;
       z-index: 20;
-      min-inline-size: 12rem;
+      min-inline-size: 13rem;
       padding: 0.25rem;
       background: var(--bg);
       border: 1px solid var(--line);
@@ -160,26 +184,29 @@
       opacity: 0;
       visibility: hidden;
       translate: 0 -4px;
-      transition: opacity 120ms, translate 120ms, visibility 0s linear 150ms;
+      /* closing waits 150ms, fades, then hides (opacity, translate, visibility) */
+      transition: opacity 120ms, translate 120ms, visibility 0s linear;
+      transition-delay: 150ms, 150ms, 270ms;
     }
     &:is(:hover, :focus-within) {
-      & .menu { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+      & .menu { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 80ms; }  /* opening pauses briefly */
       & .caret { color: var(--fg); background: var(--hover); }
-      & .caret .material-symbols-outlined { rotate: 180deg; }
+      & .caret .material-symbols-outlined { rotate: 90deg; }
     }
 
     & .menu a {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
-      padding: 0.4rem 0.6rem;
+      gap: 0.55rem;
+      padding: 0.4rem 0.55rem;
       border-radius: calc(var(--radius) - 4px);
       color: var(--fg);
       text-decoration: none;
       white-space: nowrap;
-      &::before { content: ""; inline-size: 6px; block-size: 6px; border-radius: 50%; }
-      &:is(:hover, :focus-visible) { background: var(--hover); outline: none; }
-      &.current { font-weight: 600; &::before { background: var(--accent); } }
+      & .material-symbols-outlined { font-size: 18px; color: var(--muted); }
+      &::after { content: ""; margin-inline-start: auto; inline-size: 6px; block-size: 6px; border-radius: 50%; }
+      &:is(:hover, :focus-visible) { background: var(--hover); outline: none; & .material-symbols-outlined { color: var(--fg); } }
+      &.current { font-weight: 600; & .material-symbols-outlined { color: var(--accent); } &::after { background: var(--accent); } }
     }
     @media (prefers-reduced-motion: reduce) {
       & .menu, & .caret .material-symbols-outlined { transition: none; }

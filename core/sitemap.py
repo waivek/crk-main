@@ -25,12 +25,20 @@ def sitemap(routes: list[tuple[str, frozenset[str], bool]], site: str, under: st
     return {"crumbs": crumbs(site, under, every), "pages": pages}
 
 
+# Material Symbols for the breadcrumb and its menus; any other page gets "description".
+ICONS = {"/": "home", "/admin/": "shield_person", "/admin/history/": "history"}
+
+
+def icon(href: str) -> str:
+    return ICONS.get(href, "description")
+
+
 def crumbs(site: str, path: str, every: list[str]) -> list[dict]:
     """The page's header, `site / admin / history`: every step but the last links to its folder, and
     each has a `menu` of the pages directly under it, the one on the way to `path` marked `current`."""
     parts = [p for p in path.split("/") if p]
     folders = ["/"] + ["/" + "/".join(parts[:i + 1]) + "/" for i in range(len(parts))]
-    steps = [{"label": label, "href": folder, "menu": under(folder, every, path)}
+    steps = [{"label": label, "href": folder, "icon": icon(folder), "menu": under(folder, every, path)}
              for label, folder in zip([site, *parts], folders)]
     return [*steps[:-1], {**steps[-1], "href": None}]
 
@@ -39,7 +47,7 @@ def under(folder: str, every: list[str], path: str) -> list[dict]:
     """The pages directly under `folder`: no other listed folder page between them and it."""
     inside = [p for p in every if p.startswith(folder) and p != folder]
     direct = [p for p in inside if not any(q != p and q.endswith("/") and p.startswith(q) for q in inside)]
-    return [{"href": p, "label": p[len(folder):], "current": path.startswith(p)} for p in direct]
+    return [{"href": p, "label": p[len(folder):], "icon": icon(p), "current": path.startswith(p)} for p in direct]
 
 
 # /admin/'s cards: the drawing each page gets, templates/cards/<name>.svg; any other page gets "page".

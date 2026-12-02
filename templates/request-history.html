@@ -11,8 +11,8 @@
   <header class="page-head pinned">
     <a class="art art-icon" href="/admin/" title="admin" aria-label="admin">{% include "request-history/cards/history-icon.svg" %}</a>
     {% include "request-history/crumbs.html" %}
-    <p class="muted">{{ first_n }}–{{ last_n }} of {{ total }} · <span id="tz">UTC</span></p>
-    {% if last > 1 %}{{ pager() }}{% endif %}
+    <span class="tz" title="Time zone"><span class="material-symbols-outlined">public</span><span id="tz">UTC</span></span>
+    <div class="paging"><span class="count">{{ first_n }}–{{ last_n }} of {{ total }}</span>{% if last > 1 %}{{ pager() }}{% endif %}</div>
   </header>
   <div class="table-card">
     <table class="history">
@@ -38,7 +38,7 @@
       </tbody>
     </table>
   </div>
-  {% if last > 1 %}<footer class="page-foot pinned">{{ pager() }}</footer>{% endif %}
+  {% if last > 1 %}<footer class="page-foot pinned"><div class="paging"><span class="count">{{ first_n }}–{{ last_n }} of {{ total }}</span>{{ pager() }}</div></footer>{% endif %}
 </div>
 {% endblock %}
 {% block scripts %}

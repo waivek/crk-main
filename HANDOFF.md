@@ -5,10 +5,10 @@ Setting up and running it is in `CHECKLIST.md`; the todo tool has its own
 current: a commit that changes the state below updates it in the same commit.
 `~/site-template/HANDOFF.md` is the overview of all the sites.
 
-## The design of `/`, `/admin/` and `/admin/history/` (site-template v0.76, copied 2026-12-02)
+## The design of `/`, `/admin/` and `/admin/history/` (site-template v0.77, copied 2026-12-02)
 
 Copied from the template (see `~/site-template/HANDOFF.md` for the design): a breadcrumb header (each step with a hover menu of the pages under it),
-`/` as a tree, `/admin/` as cards with the animated wireframe drawing, a numbered pager in orange,
+`/` as a tree, `/admin/` as cards with the animated wireframe drawing, a numbered pager in teal,
 and a "Took" column (response time, from a `before_request` timer; MIGRATIONS 2:
 `requests.duration_ms`). Nobody has looked at it in a browser. Templates: `request-history-base.html`
 (standalone), `request-history{{,-sitemap,-admin}}.html`, `templates/request-history/` (crumbs
